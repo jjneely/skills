@@ -1,0 +1,105 @@
+# Makefile for building Graphviz diagrams
+# Automatically generates PNG (300 DPI) and SVG from all .dot files
+
+# Find all .dot files in current directory
+DOT_FILES := $(wildcard *.dot)
+
+# Generate target filenames for PNG and SVG
+PNG_FILES := $(DOT_FILES:.dot=.png)
+SVG_FILES := $(DOT_FILES:.dot=.svg)
+
+# Default target: build all diagrams
+.PHONY: all
+all: $(PNG_FILES) $(SVG_FILES)
+
+# Rule to generate PNG from .dot (300 DPI for high quality)
+%.png: %.dot
+	@echo "Generating $@ from $<..."
+	dot -Tpng -Gdpi=300 $< -o $@
+
+# Rule to generate SVG from .dot (vector format)
+%.svg: %.dot
+	@echo "Generating $@ from $<..."
+	dot -Tsvg $< -o $@
+
+# Clean generated files
+.PHONY: clean
+clean:
+	@echo "Removing generated diagram files..."
+	rm -f $(PNG_FILES) $(SVG_FILES)
+
+# List all source and target files
+.PHONY: list
+list:
+	@echo "Source files (.dot):"
+	@echo "  $(DOT_FILES)"
+	@echo ""
+	@echo "Generated PNG files:"
+	@echo "  $(PNG_FILES)"
+	@echo ""
+	@echo "Generated SVG files:"
+	@echo "  $(SVG_FILES)"
+
+# Build a specific diagram (both PNG and SVG)
+.PHONY: diagram
+diagram:
+ifndef NAME
+	@echo "Error: NAME not specified"
+	@echo "Usage: make diagram NAME=filename (without .dot extension)"
+	@echo "Example: make diagram NAME=roomi-onboarding-flow"
+	@exit 1
+endif
+	@echo "Building $(NAME).png and $(NAME).svg..."
+	@$(MAKE) $(NAME).png $(NAME).svg
+
+# Build only PNG for a specific diagram
+.PHONY: png
+png:
+ifndef NAME
+	@echo "Error: NAME not specified"
+	@echo "Usage: make png NAME=filename (without .dot extension)"
+	@echo "Example: make png NAME=roomi-onboarding-flow"
+	@exit 1
+endif
+	@$(MAKE) $(NAME).png
+
+# Build only SVG for a specific diagram
+.PHONY: svg
+svg:
+ifndef NAME
+	@echo "Error: NAME not specified"
+	@echo "Usage: make svg NAME=filename (without .dot extension)"
+	@echo "Example: make svg NAME=roomi-onboarding-flow"
+	@exit 1
+endif
+	@$(MAKE) $(NAME).svg
+
+# Help target
+.PHONY: help
+help:
+	@echo "Graphviz Diagram Build System"
+	@echo ""
+	@echo "Build all diagrams:"
+	@echo "  make         - Build all .dot files to PNG (300 DPI) and SVG"
+	@echo "  make all     - Same as 'make'"
+	@echo ""
+	@echo "Build specific diagram:"
+	@echo "  make diagram NAME=filename  - Build both PNG and SVG for one file"
+	@echo "  make png NAME=filename      - Build only PNG for one file"
+	@echo "  make svg NAME=filename      - Build only SVG for one file"
+	@echo "  make filename.png           - Build specific PNG directly"
+	@echo "  make filename.svg           - Build specific SVG directly"
+	@echo ""
+	@echo "Other targets:"
+	@echo "  make clean   - Remove all generated PNG and SVG files"
+	@echo "  make list    - List all source and target files"
+	@echo "  make help    - Show this help message"
+	@echo ""
+	@echo "Examples:"
+	@echo "  make diagram NAME=roomi-onboarding-flow"
+	@echo "  make roomi-onboarding-flow.png"
+	@echo "  make png NAME=architecture"
+	@echo ""
+	@echo "Output formats:"
+	@echo "  PNG: 300 DPI high-resolution raster images"
+	@echo "  SVG: Scalable vector graphics"
